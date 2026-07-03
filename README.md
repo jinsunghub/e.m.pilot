@@ -6,6 +6,13 @@ An on-device AI email client built with Tauri and React, integrated with Gmail, 
 
 ---
 
+## Repository Links
+
+- **Frontend / Desktop App:** [jinsunghub/e.m.pilot](https://github.com/jinsunghub/e.m.pilot)
+- **Backend / API Server:** [rkddlsxo/MailPilot_back](https://github.com/rkddlsxo/MailPilot_back)
+
+---
+
 ## Key Features
 
 ### AI-Powered Core Functions
@@ -93,14 +100,14 @@ An on-device AI email client built with Tauri and React, integrated with Gmail, 
 3. **Gmail Account Setup**:
    - Enable two-factor authentication
    - Generate app password (https://myaccount.google.com/apppasswords)
-4. **Backend Server** execution (separate repository)
+4. **Backend Server** execution: [rkddlsxo/MailPilot_back](https://github.com/rkddlsxo/MailPilot_back)
 
 ### Installation Process
 
 ```bash
-# 1. Clone project
-git clone https://github.com/jinsunghub/copilot_project.git
-cd copilot_project/mailpilot-ai-dev
+# 1. Clone frontend / desktop app repository
+git clone https://github.com/jinsunghub/e.m.pilot.git
+cd e.m.pilot
 
 # 2. Install dependencies
 npm install
@@ -242,6 +249,7 @@ Change font size to 18px
 - **Network**: Stable internet connection
 
 ### Backend Integration
+- **Backend repository**: [rkddlsxo/MailPilot_back](https://github.com/rkddlsxo/MailPilot_back)
 - **Port**: Backend server must run on `localhost:5001`
 - **CORS**: Confirm CORS settings between frontend and backend
 - **Session**: Cookie support required for login session management
@@ -353,6 +361,6 @@ This project uses the following open source libraries:
 - Font Awesome: Font Awesome Free License
 
 **Backend**
-For detailed backend license information, please refer to the backend repository.
+For detailed backend license information, please refer to [rkddlsxo/MailPilot_back](https://github.com/rkddlsxo/MailPilot_back).
 
 The full license text for each library can be found in the official repository of each project.
