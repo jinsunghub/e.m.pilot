@@ -1,8 +1,32 @@
-# E.M.Pilot 
+# E.M.Pilot
 
-**Qualcomm 로컬 NPU 기반 AI 이메일 관리 데스크탑 애플리케이션**
+**2025 퀄컴 × 마이크로소프트 Edge AI 개발자 해커톤 대상**
 
-Tauri + React 기반의 on-device AI 이메일 클라이언트로, Gmail과 연동하여 퀄컴 NPU를 활용하여 저전력, 고성능 환경에서 스마트한 이메일 관리 환경을 제공합니다.
+[English](README.md) · [Qualcomm 행사 소개](https://www.qualcomm.com/developer/blog/2026/02/on-device-ai-developers-korea) · [데스크톱 앱](mailpilot-ai-dev/src) · [Flask 백엔드](https://github.com/rkddlsxo/MailPilot_back) · [설치 및 실행](#설치-및-실행)
+
+메일을 분류하고 긴 본문에서 중요한 내용을 요약한 뒤 답장 초안을 작성하는 Tauri 데스크톱 앱입니다. Gmail로 메일을 주고받고, Snapdragon X Elite PC에서 로컬 Flask 서버가 AI 추론을 처리합니다.
+
+![회의 일정 변경 메일에서 새 일정과 자료 제출 기한을 요약한 예시와 NPU 오류 시 대체 처리 순서](docs/flow.png)
+
+*가상 메일로 구성한 설명용 그림입니다. 하단은 메일 본문 요약에 실패했을 때 대체 경로를 선택하는 순서입니다.*
+
+## NPU에서 요약에 실패하면 어떻게 될까?
+
+[본문 요약 함수](https://github.com/rkddlsxo/MailPilot_back/blob/62fc20bb3fc6a4fbe341508d4a89dbea313f8438/routes/email_routes.py#L934-L988)는 추론에 실패해도 메일을 훑어볼 수 있도록 다음 순서로 처리합니다.
+
+| 단계 | 실행 환경 | 동작 |
+|---|---|---|
+| 01 · 기본 요약 | Snapdragon NPU | [Genie / QAIRT](https://github.com/rkddlsxo/MailPilot_back/blob/62fc20bb3fc6a4fbe341508d4a89dbea313f8438/services/genie_qwen.py)로 Qwen2.5-7B를 실행해 본문을 요약합니다. |
+| 02 · 재시도 | GPU 또는 CPU | Genie 호출 중 오류가 나면 [로컬 Qwen 모델](https://github.com/rkddlsxo/MailPilot_back/blob/62fc20bb3fc6a4fbe341508d4a89dbea313f8438/models/ai_models.py#L256-L306)로 다시 요약합니다. |
+| 03 · 원문 발췌 | 문자열 처리 | 두 번째 모델도 실행할 수 없으면 앞부분의 문장이나 짧은 원문을 보여줍니다. |
+
+이 순서는 메일 본문 요약에 적용됩니다. [메일 상세 화면](mailpilot-ai-dev/src/components/MailDetail.jsx)에서는 첨부파일 분석 결과를 별도로 표시합니다.
+
+## 팀과 성과
+
+**2025년 6–8월 · 5인 팀** · 부팀장 김진성은 [메일 목록](mailpilot-ai-dev/src/components/MailList.jsx)에서 [답장 작성](mailpilot-ai-dev/src/components/WriteMail.jsx)까지 이어지는 흐름을 중심으로 React 화면과 Flask API의 데이터 형식을 조율하고, NPU 오류 시 대체 경로를 검증했습니다.
+
+팀이 동일한 시연 작업을 CPU와 Snapdragon X Elite NPU에서 비교했을 때 입력부터 결과 표시까지 걸린 시간이 **최대 약 75% 감소**했습니다. 대표 작업 중 감소 폭이 가장 컸던 결과입니다. 전체 기능의 평균이나 재현용 벤치마크는 이 저장소에서 제공하지 않습니다.
 
 ---
 
@@ -38,7 +62,7 @@ Tauri + React 기반의 on-device AI 이메일 클라이언트로, Gmail과 연�
 
 ### Qualcomm AI 모델 
 - **YOLOv8-Detection**: 실시간 이미지 객체 탐지 탐지
-- **Qwen2-7B-Instruct** : 사용자 Command 및 이메일 요약
+- **Qwen2.5-7B (Genie)** : 사용자 Command 및 이메일 요약
 - **EasyOCR(Detector + Recoginzer)**: 이미지 및 첨부파일 텍스트 추출
 - **Nomic-Embed-Text*** : 텍스트 의도 분류
 
@@ -88,26 +112,25 @@ Tauri + React 기반의 on-device AI 이메일 클라이언트로, Gmail과 연�
 
 ### 사전 요구사항
 
-1. **Node.js 18+** 설치
+1. **Node.js 22.12+** 설치
 2. **Rust** 및 **Tauri CLI** 설치
 3. **Gmail 계정 설정**:
    - 2단계 인증 활성화
    - 앱 비밀번호 생성 (https://myaccount.google.com/apppasswords)
-4. **백엔드 서버** 실행 (별도 저장소)
+4. [Flask 백엔드 서버](https://github.com/rkddlsxo/MailPilot_back) 실행
 
 ### 설치 과정
 
 ```bash
 # 1. 프로젝트 클론
-git clone https://github.com/jinsunghub/copilot_project.git
-cd copilot_project/mailpilot-ai-dev
+git clone https://github.com/jinsunghub/e.m.pilot.git
+cd e.m.pilot/mailpilot-ai-dev
 
 # 2. 의존성 설치
-npm install
+npm ci
 
-# 3. Tauri 환경 설정 (최초 1회)
-npm install -g @tauri-apps/cli
-npm install @tauri-apps/api
+# 3. Tauri CLI 버전 확인
+npx @tauri-apps/cli@2 --version
 ```
 
 ### 개발 모드 실행
@@ -117,14 +140,14 @@ npm install @tauri-apps/api
 npm run dev
 
 # Tauri 데스크탑 앱 (개발 모드)
-npm run tauri dev
+npx @tauri-apps/cli@2 dev
 ```
 
 ### 프로덕션 빌드
 
 ```bash
 # 배포용 앱 빌드
-npm run tauri build
+npx @tauri-apps/cli@2 build
 
 # 빌드된 앱 위치
 # Windows: src-tauri/target/release/E.M.Pilot.exe
